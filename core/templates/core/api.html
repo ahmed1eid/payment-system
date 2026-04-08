@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>API Dashboard</title>
+<style>
+    /* ===== VARIABLES ===== */
+    :root {
+        --bg-color: #eef2f7;
+        --text-color: #333;
+        --section-bg: #fff;
+        --section-shadow: rgba(0,0,0,0.08);
+        --btn-bg-start: #4ade80;
+        --btn-bg-end: #16a34a;
+        --btn-text: #fff;
+        --heading-color: #1f3c88;
+        --section-border: #e1e4e8;
+    }
+
+    body.dark {
+        --bg-color: #1e1e2f;
+        --text-color: #e4e4e7;
+        --section-bg: #2c2c3e;
+        --section-shadow: rgba(0,0,0,0.5);
+        --btn-bg-start: #6366f1;
+        --btn-bg-end: #4f46e5;
+        --btn-text: #fff;
+        --heading-color: #60a5fa;
+        --section-border: #444;
+    }
+
+    /* ===== RESET & BASE ===== */
+    * {
+        box-sizing: border-box;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        margin: 0;
+        padding: 0;
+        transition: background 0.4s, color 0.4s, box-shadow 0.4s, transform 0.3s;
+    }
+
+    body {
+        background: var(--bg-color);
+        color: var(--text-color);
+        padding: 40px 20px;
+        transition: background 0.4s, color 0.4s;
+    }
+
+    /* Heading */
+    h1 {
+        text-align: center;
+        color: var(--heading-color);
+        font-size: 2.4rem;
+        margin-bottom: 50px;
+        letter-spacing: 1px;
+        transition: color 0.4s;
+    }
+
+    /* Toggle Button */
+    .toggle-btn {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        width: 50px;
+        height: 50px;
+        border: none;
+        border-radius: 50%;
+        cursor: pointer;
+        background: linear-gradient(135deg, #fbbf24, #f97316);
+        color: #fff;
+        font-size: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        z-index: 1000;
+        transition: transform 0.3s, box-shadow 0.3s, background 0.4s, rotate 0.5s;
+    }
+    .toggle-btn:hover { transform: scale(1.1) rotate(10deg); }
+    .toggle-btn span {
+        display: inline-block;
+        transition: transform 0.5s ease, rotate 0.5s ease;
+    }
+
+    /* Grid container */
+    .container { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 30px; }
+
+    /* Sections */
+    .section {
+        background: var(--section-bg);
+        padding: 25px 20px;
+        border-radius: 16px;
+        box-shadow: 0 12px 25px var(--section-shadow);
+        transition: all 0.4s;
+    }
+    .section:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 16px 30px var(--section-shadow);
+    }
+
+    /* Section titles */
+    .section h2 {
+        font-size: 20px;
+        margin-bottom: 20px;
+        color: var(--heading-color);
+        border-bottom: 2px solid var(--section-border);
+        padding-bottom: 10px;
+        transition: color 0.4s, border-color 0.4s;
+    }
+
+    /* Buttons */
+    .btn {
+        width: 100%;
+        padding: 14px 0;
+        margin: 10px 0;
+        border: none;
+        border-radius: 10px;
+        font-size: 15px;
+        font-weight: 500;
+        cursor: pointer;
+        background: linear-gradient(135deg, var(--btn-bg-start), var(--btn-bg-end));
+        color: var(--btn-text);
+        box-shadow: 0 6px 15px rgba(0,0,0,0.08);
+        transition: all 0.4s ease;
+    }
+    .btn:hover {
+        transform: translateY(-2px) scale(1.03);
+        opacity: 0.95;
+        box-shadow: 0 10px 20px rgba(0,0,0,0.12);
+    }
+
+    /* Responsive padding */
+    @media (max-width: 600px) {
+        body { padding: 20px 10px; }
+        h1 { font-size: 2rem; margin-bottom: 35px; }
+        .section h2 { font-size: 18px; margin-bottom: 15px; }
+    }
+</style>
+</head>
+<body>
+
+<!-- Toggle Dark/Light Mode Button -->
+<button class="toggle-btn" onclick="toggleMode()">
+    <span>🌙</span>
+</button>
+
+<h1>🚀 API Dashboard</h1>
+
+<div class="container">
+
+    <!-- ACCOUNT APIs -->
+    <div class="section">
+        <h2>👤 Account APIs</h2>
+        <button class="btn" onclick="go('{% url 'account:account-api' %}')">Account Info</button>
+        <button class="btn" onclick="go('{% url 'account:kyc-api' %}')">KYC</button>
+        <button class="btn" onclick="go('{% url 'account:dashboard-api' %}')">Dashboard</button>
+        <button class="btn" onclick="go('{% url 'account:delete-account-api' %}')">Delete Account</button>
+        <button class="btn" onclick="go('{% url 'account:add-card-api' %}')">Add Card</button>
+    </div>
+
+    <!-- AUTH APIs -->
+    <div class="section">
+        <h2>🔐 Authentication APIs</h2>
+        <button class="btn" onclick="go('{% url 'userauths:api-register' %}')">Register</button>
+        <button class="btn" onclick="go('{% url 'userauths:api-login' %}')">Login</button>
+        <button class="btn" onclick="go('{% url 'userauths:api-logout' %}')">Logout</button>
+    </div>
+
+    <!-- CREDIT CARD APIs -->
+    <div class="section">
+        <h2>💳 Credit Card APIs</h2>
+        {% for card in cards %}
+            <button class="btn" onclick="go('{% url 'core:credit-card-detail-api' card.card_id %}')">Card {{ card.name }} Details</button>
+            <button class="btn" onclick="go('{% url 'core:fund-credit-card-api' card.card_id %}')">Fund Card</button>
+            <button class="btn" onclick="go('{% url 'core:withdraw-credit-card-api' card.card_id %}')">Withdraw</button>
+            <button class="btn" onclick="go('{% url 'core:delete-credit-card-api' card.card_id %}')">Delete Card</button>
+        {% endfor %}
+    </div>
+
+    <!-- PAYMENT REQUEST APIs -->
+    <div class="section">
+        <h2>💰 Payment Request APIs</h2>
+        <button class="btn" onclick="go('{% url 'core:search-users-request-api' %}')">Search User Request</button>
+        {% for acc in user_accounts %}
+            <button class="btn" onclick="go('{% url 'core:amount-request-api' acc.account_number %}')">Amount Request</button>
+            <button class="btn" onclick="go('{% url 'core:amount-request-process-api' acc.account_number %}')">Process Request</button>
+            <button class="btn" onclick="go('{% url 'core:amount-request-confirmation-api' acc.account_number 'TX123' %}')">Confirm Request</button>
+            <button class="btn" onclick="go('{% url 'core:amount-request-final-api' acc.account_number 'TX123' %}')">Final Request</button>
+            <button class="btn" onclick="go('{% url 'core:amount-request-completed-api' acc.account_number 'TX123' %}')">Completed Request</button>
+            <button class="btn" onclick="go('{% url 'core:settlement-confirmation-api' acc.account_number 'TX123' %}')">Settlement Confirmation</button>
+            <button class="btn" onclick="go('{% url 'core:settlement-process-api' acc.account_number 'TX123' %}')">Settlement Processing</button>
+            <button class="btn" onclick="go('{% url 'core:settlement-completed-api' acc.account_number 'TX123' %}')">Settlement Completed</button>
+            <button class="btn" onclick="go('{% url 'core:delete-payment-request-api' acc.account_number 'TX123' %}')">Delete Payment Request</button>
+        {% endfor %}
+    </div>
+
+    <!-- TRANSFER APIs -->
+    <div class="section">
+        <h2>🔁 Transfer APIs</h2>
+        <button class="btn" onclick="go('{% url 'core:search-users-account-numbe-api' %}')">Search Users by Account Number</button>
+        {% for acc in user_accounts %}
+            <button class="btn" onclick="go('{% url 'core:amount-transfer-api' acc.account_number %}')">Amount Transfer</button>
+            <button class="btn" onclick="go('{% url 'core:amount-transfer-process-api' acc.account_number %}')">Transfer Process</button>
+            <button class="btn" onclick="go('{% url 'core:transfer-confirmation-api' acc.account_number 'TX123' %}')">Transfer Confirmation</button>
+            <button class="btn" onclick="go('{% url 'core:transfer-final-api' acc.account_number 'TX123' %}')">Transfer Final</button>
+            <button class="btn" onclick="go('{% url 'core:transfer-completed-api' acc.account_number 'TX123' %}')">Transfer Completed</button>
+        {% endfor %}
+    </div>
+
+    <!-- TRANSACTIONS APIs -->
+    <div class="section">
+        <h2>📄 Transactions APIs</h2>
+        <button class="btn" onclick="go('{% url 'core:transactions-api' %}')">Transactions List</button>
+        {% for txn in transactions %}
+            <button class="btn" onclick="go('{% url 'core:transactions-detail-api' txn.transaction_id %}')">Transaction Detail</button>
+        {% endfor %}
+    </div>
+
+    <!-- GENERAL APIs -->
+    <div class="section">
+        <h2>🌐 General APIs</h2>
+        <button class="btn" onclick="go('{% url 'core:home-api' %}')">Home API</button>
+        <button class="btn" onclick="go('{% url 'core:contact-us-api' %}')">Contact Us</button>
+        <button class="btn" onclick="go('{% url 'core:need-help-api' %}')">Need Help</button>
+        <button class="btn" onclick="go('{% url 'core:about-us-api' %}')">About Us</button>
+    </div>
+
+    <!-- Home -->
+    <div class="section">
+        <h2>🏠 Home </h2>
+        <button class="btn" onclick="go('{% url 'core:home' %}')">Home</button>
+    </div>
+
+</div>
+
+<script>
+/* ===== Open URL in new tab ===== */
+function go(url){
+    window.open(url, "_blank");
+}
+
+/* ===== Toggle Dark/Light Mode & Animate Icon ===== */
+function toggleMode() {
+    const body = document.body;
+    const icon = document.querySelector('.toggle-btn span');
+
+    body.classList.toggle('dark');
+
+    if(body.classList.contains('dark')){
+        localStorage.setItem('theme', 'dark');
+        icon.textContent = '☀️';
+        icon.style.transform = 'rotate(360deg)';
+    } else {
+        localStorage.setItem('theme', 'light');
+        icon.textContent = '🌙';
+        icon.style.transform = 'rotate(-360deg)';
+    }
+}
+
+/* ===== Apply saved theme or system preference on page load ===== */
+window.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem('theme');
+    const body = document.body;
+    const icon = document.querySelector('.toggle-btn span');
+
+    if(savedTheme === 'dark'){
+        body.classList.add('dark');
+        icon.textContent = '☀️';
+    } else if(savedTheme === 'light'){
+        body.classList.remove('dark');
+        icon.textContent = '🌙';
+    } else {
+        // Follow system preference if no saved choice
+        if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+            body.classList.add('dark');
+            icon.textContent = '☀️';
+        } else {
+            body.classList.remove('dark');
+            icon.textContent = '🌙';
+        }
+    }
+});
+</script>
+
+</body>
+</html>
